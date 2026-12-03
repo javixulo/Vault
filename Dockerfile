@@ -31,6 +31,7 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
     Vault__OmvPasswordFile=/run/secrets/omv_password
 
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+# Every 5 seconds while it starts (--start-interval needs Docker Engine 25 or later), then every 5 minutes.
+HEALTHCHECK --interval=5m --timeout=5s --start-period=20s --start-interval=5s --retries=3 \
   CMD curl -fs http://localhost:8080/health || exit 1
 ENTRYPOINT ["dotnet", "Vault.Mcp.dll"]

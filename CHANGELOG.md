@@ -6,6 +6,16 @@ against) is in [`docs/technical_spec.md`](docs/technical_spec.md), section 10.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+### Changed
+
+- The health check of the image runs every 5 minutes instead of every 30 seconds (every 5 seconds while it starts, which needs
+  Docker Engine 25 or later).
+- Much less noise in the logs and traces: one log line per HTTP request (method, path, status and duration) instead of the
+  several of ASP.NET Core, and the health check leaves no log line (it is `Debug`) and no trace. Tool calls are logged and
+  traced as before.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

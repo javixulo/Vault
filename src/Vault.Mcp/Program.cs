@@ -36,7 +36,9 @@ var otlp = builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource.AddService(
         builder.Configuration["OTEL_SERVICE_NAME"] ?? "vault-mcp",
         serviceVersion: vaultVersion))
-    .WithTracing(tracing => tracing.AddSource(Telemetry.SourceName).AddAspNetCoreInstrumentation())
+    // The health check runs as long as the container does: its requests are not traced (technical spec, section 3).
+    .WithTracing(tracing => tracing.AddSource(Telemetry.SourceName)
+        .AddAspNetCoreInstrumentation(options => options.Filter = context => !context.Request.Path.StartsWithSegments("/health")))
     .WithLogging();
 if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
 {
@@ -141,6 +143,7 @@ catch (Exception error) when (error is OmvRpcException or OperationCanceledExcep
 }
 #pragma warning restore CA1848
 
+app.UseMiddleware<RequestLogging>();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapMcp("/mcp");
 
